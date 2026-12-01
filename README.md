@@ -90,6 +90,12 @@ Figure 2 adds precision, recall and Dice, and shows the same order on every metr
 
 <p align="center"><em>Figure 2. The four overlap scores of each model on the two test sets. The axis starts at 0.92.</em></p>
 
+Figure 3 shows the cut-outs on two test images. The three models give similar results on these images and differ in small details, such as the earring in the first image.
+
+<p align="center"><img src="images/examples.png" width="100%" alt="Cut-outs of the three models on two test images"></p>
+
+<p align="center"><em>Figure 3. Cut-outs on two P3M-500-P images, whose faces are blurred in the dataset. The removed background is shown as a checkerboard.</em></p>
+
 The results show three things:
 
 1. **The thesis model is the most accurate and the smallest.** It scores best on every metric and on both test sets, with 8.2 M parameters against 31.0 M for U-Net and 44.0 M for U²-Net.
