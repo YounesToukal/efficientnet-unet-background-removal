@@ -18,13 +18,13 @@ ap.add_argument("--data-dir", required=True)
 ap.add_argument("--out-dir", required=True)
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--epochs", type=int, default=20)
-ap.add_argument("--batch", type=int, default=10)              # the whole step, shared by the GPUs (thesis: 10)
-ap.add_argument("--lr", type=float, default=1e-4)             # thesis: 1e-4 (found by the genetic algorithm)
+ap.add_argument("--batch", type=int, default=10)              # the whole step, shared by the GPUs (10 in the thesis)
+ap.add_argument("--lr", type=float, default=1e-4)             # found by the genetic algorithm of the thesis
 ap.add_argument("--workers", type=int, default=2)             # data-loading workers per GPU
 ap.add_argument("--deadline", type=float, default=0)          # unix time by which this version must stop; 0 = none
-ap.add_argument("--random-encoder", type=int, default=0)      # tests only: no ImageNet weights for the encoder
-ap.add_argument("--max-images", type=int, default=0)          # tests only: fewer training and validation images
-ap.add_argument("--stop-after-epochs", type=int, default=0)   # tests only: pause after this many epochs
+ap.add_argument("--random-encoder", type=int, default=0)      # for tests, no ImageNet weights for the encoder
+ap.add_argument("--max-images", type=int, default=0)          # for tests, fewer training and validation images
+ap.add_argument("--stop-after-epochs", type=int, default=0)   # for tests, pause after this many epochs
 args = ap.parse_args()
 
 # ---------- who am I ----------
@@ -55,7 +55,7 @@ def say(*a):
 
 
 def agree(flag):
-    """process 0 decides, every process follows: no GPU waits for a partner that has already stopped"""
+    """process 0 decides and every process follows, so no GPU waits for a partner that has already stopped"""
     t = torch.tensor([int(flag)], device=dev)
     dist.broadcast(t, src=0)
     return bool(t.item())
@@ -80,7 +80,7 @@ def weights_hash(sd):
     return h.hexdigest()[:16]
 
 
-# ---------- model: the same initial weights on every GPU ----------
+# ---------- model, with the same initial weights on every GPU ----------
 torch.manual_seed(args.seed)
 model = build_model(args.model)
 if args.model == "effunet":
@@ -113,7 +113,7 @@ if os.path.exists(P["state"]):
     S = torch.load(P["state"], map_location="cpu", weights_only=False)
     same = {k: (S["log"][k], log[k]) for k in ("init_hash", "gpus", "epochs", "batch", "lr", "size", "n_fit", "n_val")}
     assert all(a == b for a, b in same.values()), \
-        (f"{P['state']} belongs to another run: " + ", ".join(f"{k} {a} vs {b}" for k, (a, b) in same.items() if a != b) +
+        (f"{P['state']} belongs to another run, with " + ", ".join(f"{k} {a} vs {b}" for k, (a, b) in same.items() if a != b) +
          ". Start a new version without that output, or delete the run folder")
     model.load_state_dict(S["model"]); opt.load_state_dict(S["opt"]); scaler.load_state_dict(S["scaler"])
     log, best = S["log"], S["best"]
@@ -123,7 +123,7 @@ if os.path.exists(P["state"]):
         torch.cuda.set_rng_state(R["cuda"])
     say(f"[{TAG}] resumed after epoch {len(log['history'])} of {args.epochs}")
 else:
-    torch.manual_seed(args.seed * 1000 + RANK)  # stochastic depth / dropout: different on each GPU, reproducible
+    torch.manual_seed(args.seed * 1000 + RANK)  # stochastic depth and dropout differ on each GPU but stay reproducible
 log["sessions"].append({"start_epoch": len(log["history"]), "started": time.strftime("%Y-%m-%d %H:%M:%S"),
                         "devices": [torch.cuda.get_device_name(i) for i in range(WORLD)] if CUDA else ["cpu"] * WORLD})
 ddp = DDP(model, device_ids=[LOCAL] if CUDA else None)
@@ -136,7 +136,7 @@ def save_state():
     if RANK == 0:
         torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "scaler": scaler.state_dict(),
                     "log": log, "best": best, "rng": rngs}, P["state"] + ".tmp")
-        os.replace(P["state"] + ".tmp", P["state"])   # atomic: the old state or the new one, never a mix
+        os.replace(P["state"] + ".tmp", P["state"])   # atomic, so the file holds the old state or the new one, never a mix
         write_json(P["log"], log)
     dist.barrier()
 
@@ -225,7 +225,7 @@ if len(log["history"]) == args.epochs:
     if RANK == 0:
         save_weights(P["last"], {k: v.cpu() for k, v in model.state_dict().items()})
         write_json(P["log"], log)
-    say(f"ALL DONE: best epoch {best['epoch']} (validation IoU {best['iou']:.4f})")
+    say(f"ALL DONE, best epoch {best['epoch']} (validation IoU {best['iou']:.4f})")
 else:
-    say(f"NOT FINISHED: paused after epoch {len(log['history'])} of {args.epochs}; run the next version")
+    say(f"NOT FINISHED, paused after epoch {len(log['history'])} of {args.epochs}, so run the next version")
 dist.destroy_process_group()

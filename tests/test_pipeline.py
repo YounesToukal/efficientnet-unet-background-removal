@@ -48,8 +48,8 @@ def test_paused_twice_matches_uninterrupted(data, tmp_path):
 
 
 def run_notebook(name, cwd, overrides):
-    """runs a notebook's code cells as Kaggle would: %%writefile cells write their file, the settings cell is followed
-    by the overrides, the other cells run in one namespace"""
+    """runs a notebook's code cells as Kaggle would, where %%writefile cells write their file, the settings cell is
+    followed by the overrides, and the other cells run in one namespace"""
     nb = json.load(open(ROOT / "notebooks" / name))
     ns = {}
     os.chdir(cwd)

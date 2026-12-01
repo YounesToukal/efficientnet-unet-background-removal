@@ -1,4 +1,4 @@
-# models.py - the thesis model (EfficientNet-B0 encoder, residual U-Net decoder, deep supervision) and the two
+# models.py - the EfficientNet U-Net (EfficientNet-B0 encoder, residual U-Net decoder, deep supervision) and the two
 # baselines it is compared with, U-Net and U^2-Net. Every model returns a list of logits at the input size, the
 # final output first; the loss is applied to all of them, and only the first one is used for prediction.
 import torch
@@ -25,8 +25,8 @@ class ResBlock(nn.Module):
 
 
 class DecoderBlock(nn.Module):
-    """levels 2 to 5: the upsampled deeper features concatenated with the encoder's, then one Conv-BN-ReLU and two
-    residual blocks"""
+    """a decoder level (2 to 5), which concatenates the upsampled deeper features with the encoder's, then applies one
+    Conv-BN-ReLU and two residual blocks"""
     def __init__(self, in_c, out_c):
         super().__init__()
         self.body = nn.Sequential(cbr(in_c, out_c), ResBlock(out_c), ResBlock(out_c))
@@ -37,8 +37,8 @@ class DecoderBlock(nn.Module):
 
 
 class EffUNet(nn.Module):
-    """The thesis model (Figure 2.5). Six levels: level 1 is the input resolution, levels 2 to 6 are the EfficientNet-B0
-    features at 1/2, 1/4, 1/8, 1/16 and 1/32 of it. The decoder goes from level 6 back to level 1 with nearest-neighbour
+    """The EfficientNet U-Net (thesis, Figure 2.5). It has six levels. Level 1 is the input resolution, and levels 2 to 6
+    are the EfficientNet-B0 features at 1/2, 1/4, 1/8, 1/16 and 1/32 of it. The decoder goes from level 6 back to level 1 with nearest-neighbour
     upsampling; levels 2 to 5 each give a deep-supervision output (1x1 convolution, upsampled to the input size)."""
     SKIPS = (1, 2, 3, 5, 7)          # efficientnet_b0().features blocks whose outputs are levels 2 to 6
     ENC_C = (16, 24, 40, 112, 320)   # their channels
@@ -109,7 +109,7 @@ class UNet(nn.Module):
 
 
 class U2Net(nn.Module):
-    """U^2-Net (Qin et al., 2020): the fused output first, then its six side outputs"""
+    """U^2-Net (Qin et al., 2020), returning the fused output first, then its six side outputs"""
     def __init__(self):
         super().__init__()
         self.net = U2NET(3, 1)

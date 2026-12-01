@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 DRIVE_ID = "1LqUU7BZeiq8I3i5KxApdOJ2haXm-cEv1"     # P3M-10k.zip, link of the official repository (JizhiziLi/P3M)
-SETS = {  # name: (folder of the images, folder of the alpha mattes, expected count)
+SETS = {  # name -> (folder of the images, folder of the alpha mattes, expected count)
     "train":  ("train/blurred_image/",       "train/mask/",       9421),
     "p500p":  ("P3M-500-P/blurred_image/",   "P3M-500-P/mask/",   500),
     "p500np": ("P3M-500-NP/original_image/", "P3M-500-NP/mask/",  500),
@@ -100,7 +100,7 @@ def main():
                                   "original_sizes": sizes}
         print(f"{name}: {len(jobs)} images", flush=True)
 
-    # validation images: drawn once from the training set, with a seed of their own; the test sets stay untouched
+    # validation images, drawn once from the training set with a seed of their own, so the test sets stay untouched
     n = manifest["sets"]["train"]["count"]
     val = sorted(np.random.default_rng(a.val_seed).choice(n, a.val_count, replace=False).tolist())
     held = set(val)
@@ -116,7 +116,7 @@ def main():
                                "torchvision": torchvision.__version__}
     with open(os.path.join(a.out, "manifest.json"), "w") as f:
         json.dump(manifest, f)
-    print(f"done in {(time.time() - t0) / 60:.1f} min: " +
+    print(f"done in {(time.time() - t0) / 60:.1f} min, " +
           ", ".join(f"{k} {v['count']}" for k, v in manifest["sets"].items()) +
           f" | fit {len(manifest['split']['fit'])}, val {len(val)}", flush=True)
 

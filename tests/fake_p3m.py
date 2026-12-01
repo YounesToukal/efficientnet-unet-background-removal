@@ -1,4 +1,4 @@
-# fake_p3m.py - a small zip with the folder structure of P3M-10k: random images with an elliptical foreground
+# fake_p3m.py - a small zip with the folder structure of P3M-10k, holding random images with an elliptical foreground
 import io, zipfile, sys
 import numpy as np
 from PIL import Image, ImageDraw

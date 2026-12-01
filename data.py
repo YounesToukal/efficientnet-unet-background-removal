@@ -10,7 +10,7 @@ from torch.utils.data import Dataset
 MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)   # ImageNet statistics, for every model
 STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
-# train-time augmentation (thesis, section 3.4): each transform is applied to half of the images
+# train-time augmentation (thesis, section 3.4), where each transform is applied to half of the images
 AUG = {"p": 0.5, "rotate_deg": 20.0, "crop_area": (0.6, 1.0), "crop_ratio": (3 / 4, 4 / 3),
        "brightness": (0.7, 1.3), "noise_std": 0.05}
 
@@ -86,7 +86,7 @@ def normalize(img):
 
 
 def target(alpha):
-    """the binary mask: foreground where the alpha matte is at least 0.5"""
+    """the binary mask, which is foreground where the alpha matte is at least 0.5"""
     return (alpha >= 0.5).float()
 
 
@@ -97,7 +97,7 @@ def dice_loss(logits, t, smooth=1.0):
 
 
 def loss_fn(outputs, t):
-    """thesis, section 2.3.1: binary cross-entropy + Dice on every output, summed over the outputs (in float32)"""
+    """binary cross-entropy + Dice on every output, summed over the outputs and computed in float32 (thesis, section 2.3.1)"""
     return sum(F.binary_cross_entropy_with_logits(o.float(), t) + dice_loss(o.float(), t) for o in outputs)
 
 

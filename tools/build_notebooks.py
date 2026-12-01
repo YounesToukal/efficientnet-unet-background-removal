@@ -31,15 +31,15 @@ def notebook(path, cells, accelerator):
 # ---------------------------------------------------------------------------------------------------------------
 PREPARE_MD = """# 1 · Prepare P3M-10k
 
-Downloads P3M-10k from the link of its official repository ([JizhiziLi/P3M](https://github.com/JizhiziLi/P3M)), resizes
-every image and alpha matte to 320 × 320, and saves them as uint8 arrays, with the ImageNet weights of EfficientNet-B0.
-The training notebook reads this output directly, so it needs neither the original zip nor Internet.
+This notebook downloads P3M-10k from the link of its official repository ([JizhiziLi/P3M](https://github.com/JizhiziLi/P3M)),
+resizes every image and alpha matte to 320 × 320, and saves them as uint8 arrays, together with the ImageNet weights of
+EfficientNet-B0. The training notebook reads this output directly, so it needs neither the original zip nor Internet.
 
-**Settings:** accelerator **None** (CPU), **Internet on**. Downloading P3M-10k means accepting its
+Set the accelerator to **None** (CPU) and turn **Internet** on. Downloading P3M-10k means accepting its
 [release agreement](https://jizhizili.github.io/files/p3m_dataset_agreement/P3M-10k_Dataset_Release_Agreement.pdf).
 
-**After the run:** open the version's **Output**, click **New Dataset**, and keep it **private**. Add this dataset as an
-input of `2_train_and_evaluate`.
+When the run ends, open the version's **Output**, click **New Dataset**, keep the dataset **private**, and add it as an
+input of `2_train_and_evaluate`. The table below lists what the dataset contains.
 
 | Output | Content |
 |---|---|
@@ -67,7 +67,7 @@ notebook("1_prepare_data.ipynb", [nbf.v4.new_markdown_cell(PREPARE_MD), code(PRE
 # ---------------------------------------------------------------------------------------------------------------
 SETTINGS = """
 # ══════════════════════════════════════════════════════════════════════════
-#  Settings. The defaults are the thesis protocol: 20 epochs, batch 10, Adam 1e-4.
+#  Settings. The defaults follow the protocol of the README (20 epochs, batch 10, Adam 1e-4).
 # ══════════════════════════════════════════════════════════════════════════
 import time
 SESSION_T0 = time.time()        # Kaggle's 12 hours run from the start of the session
@@ -177,32 +177,27 @@ DATA_DIR = find_data("size")
 """
 TRAIN_MD = """# 2 · Train and evaluate
 
-Trains the thesis model, U²-Net and U-Net one after the other on Kaggle's two T4s, then scores each one on the two
-P3M-10k test sets and draws the figures of the README. Every model follows the same protocol: 320 × 320 images, a
-batch of 10 (5 per GPU), Adam with a learning rate of 1e-4, and 20 epochs. After every epoch, the 500 held-out
-training images are scored, and the weights of the best epoch (highest IoU) are kept.
+This notebook trains the EfficientNet U-Net, U²-Net and U-Net one after the other on Kaggle's two T4s, then scores each
+one on the two P3M-10k test sets and draws the figures of the README. Every network follows the same protocol, with
+320 × 320 images, a batch of 10 (5 per GPU), Adam with a learning rate of 1e-4, and 20 epochs. After every epoch, the
+500 held-out training images are scored, and the weights of the best epoch (highest IoU) are kept.
 
 | Model | Network |
 |---|---|
-| `effunet` | the thesis model: EfficientNet-B0 encoder, residual U-Net decoder, deep supervision |
+| `effunet` | the EfficientNet U-Net, with an EfficientNet-B0 encoder, a residual U-Net decoder and deep supervision |
 | `u2net` | U²-Net (Qin et al., 2020) |
 | `unet` | U-Net (Ronneberger et al., 2015) |
 
-**Settings:** accelerator **GPU T4 x2**.
+Set the accelerator to **GPU T4 x2**. In the right panel, click **Add Input**, then **Your Work**, and add the dataset
+made by `1_prepare_data`, which you will find under **Datasets**.
 
-**Inputs:** in the right panel, click **Add Input**, then **Your Work**, and add:
+To run the notebook, click **Save Version → Save & Run All (Commit)**. An epoch or an evaluation only starts if it can
+end before `TIME_BUDGET_H`, so the version always ends before Kaggle's 12-hour limit. If the last line says
+`NOT FINISHED`, also add this version's output as an input, which you will find under **Notebooks**, and run
+**Save & Run All** again. The work then continues where it stopped.
 
-| Input | Found under | Needed for |
-|---|---|---|
-| the dataset made by `1_prepare_data` | **Datasets** | the images, always |
-| the output of this notebook's previous version | **Notebooks** | only after a version that ended with `NOT FINISHED` |
-
-**Run:** **Save Version → Save & Run All (Commit)**. An epoch or an evaluation only starts if it can end before
-`TIME_BUDGET_H`, so the version always ends before Kaggle's 12-hour limit. If the last line says `NOT FINISHED`, add
-this version's output as an input and run **Save & Run All** again: the work continues where it stopped.
-
-**Output:** `run/` (weights, logs, resume states), `eval/` (test scores and probability maps), `images/` (the README's
-figures) and the training logs."""
+The output holds the weights, logs and resume states in `run/`, the test scores and probability maps in `eval/`, the
+figures of the README in `images/`, and the training logs."""
 
 TRAIN_RUN = """
 import numpy as np
@@ -237,7 +232,7 @@ if done:                                          # 3. figures and scores
             print(f"{m:10s} {s[key]['set']:11s} " + " ".join(f"{s[key][k]:9.4f}" for k in ("iou", "precision", "recall", "dice", "mae")))
     for m, log in logs.items():
         print(f"{m}: {log['params']:,} parameters, best epoch {log['best_epoch']} of {log['epochs']}")
-print("ALL DONE" if done else "NOT FINISHED: add this version's output as an input and run Save & Run All again")
+print("ALL DONE" if done else "NOT FINISHED, so add this version's output as an input and run Save & Run All again")
 """
 
 TRAIN_EXTRA = """EXAMPLES      = [0, 1, 2, 3]    # P3M-500-P images shown in the example figure

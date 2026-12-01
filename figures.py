@@ -17,7 +17,7 @@ SIZE = (7, 4)                                         # every chart has the same
 
 
 def curves(logs, path):
-    """validation IoU after every epoch; logs: {model: training log}"""
+    """validation IoU after every epoch, from logs = {model: training log}"""
     fig, ax = plt.subplots(figsize=SIZE)
     for m, log in logs.items():
         e = [h["epoch"] for h in log["history"]]
@@ -33,8 +33,8 @@ def curves(logs, path):
 
 
 def scores(summaries, path, metrics=("iou", "precision", "recall", "dice")):
-    """test metrics of every model on P3M-500-P and P3M-500-NP, as dots (the axis does not start at zero, so no bars);
-    summaries: {model: evaluation summary}"""
+    """test metrics of every model on P3M-500-P and P3M-500-NP, from summaries = {model: evaluation summary}, drawn as
+    dots because the axis does not start at zero"""
     labels = {"iou": "IoU", "precision": "Precision", "recall": "Recall", "dice": "Dice"}
     fig, axes = plt.subplots(1, 2, figsize=SIZE, sharey=True, sharex=True)
     vals = [s[k][m] for s in summaries.values() for k in ("p500p", "p500np") for m in metrics]
@@ -61,8 +61,8 @@ def cutout(img, prob, cell=8):
 
 
 def examples(images, alpha, probs, rows, path):
-    """for each chosen image: the image, the ground-truth cut-out and every model's cut-out;
-    probs: {model: (N,H,W) uint8 probability maps}"""
+    """for each chosen image, the image, the ground-truth cut-out and every model's cut-out, from
+    probs = {model: (N,H,W) uint8 probability maps}"""
     cols = ["Image", "Ground truth"] + [NAMES[m] for m in probs]
     fig, axes = plt.subplots(len(rows), len(cols), figsize=(1.7 * len(cols), 1.7 * len(rows)))
     for r, i in enumerate(rows):
@@ -80,7 +80,8 @@ def examples(images, alpha, probs, rows, path):
 
 
 def architecture(path):
-    """Figure 1 of the README: the thesis model, drawn as a U (encoder down on the left, decoder up on the right)"""
+    """Figure 1 of the README, the EfficientNet U-Net drawn as a U with the encoder going down on the left and the
+    decoder going up on the right"""
     from matplotlib.patches import FancyBboxPatch
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.set_xlim(0, 10); ax.set_ylim(-0.2, 7.2); ax.axis("off")

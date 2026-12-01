@@ -1,4 +1,4 @@
-# predict.py - removes the background of your own images with a trained model: each image is resized to the training
+# predict.py - removes the background of your own images with a trained model. Each image is resized to the training
 # size, its mask predicted and resized back to the original size, and the result saved as a PNG with transparency.
 import os, glob, argparse
 import numpy as np
@@ -16,7 +16,7 @@ def main():
     ap.add_argument("--images", required=True)            # a folder of images, or one image
     ap.add_argument("--out", required=True)
     ap.add_argument("--size", type=int, default=320)       # the training size
-    ap.add_argument("--soft", type=int, default=0)         # 1: keep the probability as transparency (softer edges)
+    ap.add_argument("--soft", type=int, default=0)         # 1 keeps the probability as transparency (softer edges)
     a = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = load(a.model, a.weights, device)
