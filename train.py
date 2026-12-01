@@ -1,7 +1,7 @@
-# train.py - trains one model (effunet, unet or u2net) on both GPUs of the machine (PyTorch DistributedDataParallel,
-# one process per GPU, launched with torchrun). Validated after every epoch on the held-out training images; the best
-# epoch's weights and the last epoch's are kept. Saved after every epoch, so a run stopped by the time limit resumes in
-# the next Kaggle version exactly where it stopped (weights, optimiser, gradient scaler and every random state).
+# train.py - trains one model (effunet, unet or u2net) on both GPUs of the machine with PyTorch DistributedDataParallel,
+# one process per GPU launched by torchrun. The model is validated on the held-out training images after every epoch,
+# and the weights of the best and of the last epoch are kept, together with the optimiser, the gradient scaler and every
+# random state, so that a run stopped by the time limit resumes in the next Kaggle version exactly where it stopped.
 import os, copy, json, time, argparse, hashlib
 import numpy as np
 import torch

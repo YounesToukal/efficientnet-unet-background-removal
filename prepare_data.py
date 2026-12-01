@@ -1,6 +1,6 @@
 # prepare_data.py - turns the P3M-10k zip into fixed-size uint8 arrays that the training and evaluation scripts read
-# directly from disk (numpy memmap), plus the ImageNet weights of the EfficientNet-B0 encoder. On Kaggle it runs in a
-# CPU notebook with Internet on; its output becomes a private Kaggle dataset, so the GPU notebooks need no Internet.
+# directly from disk (numpy memmap), together with the ImageNet weights of the EfficientNet-B0 encoder. On Kaggle it
+# runs in a CPU notebook with Internet on, and its output becomes a private dataset, so the GPU notebook needs no Internet.
 import os, io, json, time, hashlib, argparse, zipfile, subprocess, sys
 from multiprocessing import Pool
 import numpy as np

@@ -1,5 +1,6 @@
-# predict.py - removes the background of your own images with a trained model. Each image is resized to the training
-# size, its mask predicted and resized back to the original size, and the result saved as a PNG with transparency.
+# predict.py - removes the background of your own images with a trained model, by resizing each image to the training
+# size, predicting its mask, resizing the mask back to the original size and saving the result as a PNG with
+# transparency.
 import os, glob, argparse
 import numpy as np
 import torch

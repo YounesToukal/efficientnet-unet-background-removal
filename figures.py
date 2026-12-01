@@ -1,4 +1,4 @@
-# figures.py - the figures of the README, made by the evaluation notebook from the training logs, the evaluation
+# figures.py - the figures of the README, which the training notebook draws from the training logs, the evaluation
 # summaries and the saved probability maps.
 import os
 import numpy as np

@@ -1,6 +1,6 @@
 # models.py - the EfficientNet U-Net (EfficientNet-B0 encoder, residual U-Net decoder, deep supervision) and the two
-# baselines it is compared with, U-Net and U^2-Net. Every model returns a list of logits at the input size, the
-# final output first; the loss is applied to all of them, and only the first one is used for prediction.
+# baselines it is compared with, U-Net and U^2-Net. Every model returns a list of logits at the input size with the
+# final output first, so that the loss can be applied to all of them while prediction uses only the first one.
 import torch
 import torch.nn as nn
 import torch.nn.functional as F

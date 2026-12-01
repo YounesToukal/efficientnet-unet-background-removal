@@ -1,5 +1,5 @@
-# build_notebooks.py - writes the two Kaggle notebooks from the scripts of the repository, so that every notebook
-# runs on its own (each script is saved to disk by a %%writefile cell). Run it after changing a script.
+# build_notebooks.py - writes the two Kaggle notebooks from the scripts of the repository, saving each script to disk
+# with a %%writefile cell so that every notebook runs on its own, and should be run again after any script changes.
 from pathlib import Path
 import nbformat as nbf
 
@@ -31,15 +31,16 @@ def notebook(path, cells, accelerator):
 # ---------------------------------------------------------------------------------------------------------------
 PREPARE_MD = """# 1 · Prepare P3M-10k
 
-This notebook downloads P3M-10k from the link of its official repository ([JizhiziLi/P3M](https://github.com/JizhiziLi/P3M)),
-resizes every image and alpha matte to 320 × 320, and saves them as uint8 arrays, together with the ImageNet weights of
-EfficientNet-B0. The training notebook reads this output directly, so it needs neither the original zip nor Internet.
+This notebook prepares the data for the training notebook, which can then work without the original zip and without
+Internet. It downloads P3M-10k from the link of its official repository ([JizhiziLi/P3M](https://github.com/JizhiziLi/P3M)),
+resizes every image and alpha matte to 320 × 320, and saves them as uint8 arrays together with the ImageNet weights of
+EfficientNet-B0.
 
-Set the accelerator to **None** (CPU) and turn **Internet** on. Downloading P3M-10k means accepting its
-[release agreement](https://jizhizili.github.io/files/p3m_dataset_agreement/P3M-10k_Dataset_Release_Agreement.pdf).
-
-When the run ends, open the version's **Output**, click **New Dataset**, keep the dataset **private**, and add it as an
-input of `2_train_and_evaluate`. The table below lists what the dataset contains.
+Since the download needs Internet but no GPU, the notebook runs with the accelerator set to **None** and **Internet**
+turned on, and running it means accepting the
+[release agreement](https://jizhizili.github.io/files/p3m_dataset_agreement/P3M-10k_Dataset_Release_Agreement.pdf) of
+P3M-10k. When the run ends, open the version's **Output** and click **New Dataset** to turn the result into a
+**private** dataset, which then becomes the input of `2_train_and_evaluate` and contains the files listed below.
 
 | Output | Content |
 |---|---|
@@ -177,10 +178,11 @@ DATA_DIR = find_data("size")
 """
 TRAIN_MD = """# 2 · Train and evaluate
 
-This notebook trains the EfficientNet U-Net, U²-Net and U-Net one after the other on Kaggle's two T4s, then scores each
-one on the two P3M-10k test sets and draws the figures of the README. Every network follows the same protocol, with
-320 × 320 images, a batch of 10 (5 per GPU), Adam with a learning rate of 1e-4, and 20 epochs. After every epoch, the
-500 held-out training images are scored, and the weights of the best epoch (highest IoU) are kept.
+This notebook trains the three networks of the README one after the other on Kaggle's two T4s, scores each of them on
+the two P3M-10k test sets, and draws the figures of the README. To keep the comparison fair, every network follows the
+same protocol, with 320 × 320 images, batches of 10 images split over the two GPUs, Adam with a learning rate of 1e-4
+and 20 epochs, after each of which the 500 held-out training images are scored so that the weights of the best epoch
+can be kept.
 
 | Model | Network |
 |---|---|
@@ -188,16 +190,14 @@ one on the two P3M-10k test sets and draws the figures of the README. Every netw
 | `u2net` | U²-Net (Qin et al., 2020) |
 | `unet` | U-Net (Ronneberger et al., 2015) |
 
-Set the accelerator to **GPU T4 x2**. In the right panel, click **Add Input**, then **Your Work**, and add the dataset
-made by `1_prepare_data`, which you will find under **Datasets**.
+The notebook runs with the accelerator set to **GPU T4 x2** and reads the dataset made by `1_prepare_data`, which you
+add in the right panel through **Add Input**, **Your Work** and **Datasets**. Clicking **Save Version → Save & Run All
+(Commit)** then starts the run, in which an epoch or an evaluation only begins if it can end before `TIME_BUDGET_H`, so
+that every version stops before Kaggle's 12-hour limit. When a version ends with `NOT FINISHED`, adding its output as an
+input as well, from **Notebooks**, and running **Save & Run All** again lets the work continue where it stopped.
 
-To run the notebook, click **Save Version → Save & Run All (Commit)**. An epoch or an evaluation only starts if it can
-end before `TIME_BUDGET_H`, so the version always ends before Kaggle's 12-hour limit. If the last line says
-`NOT FINISHED`, also add this version's output as an input, which you will find under **Notebooks**, and run
-**Save & Run All** again. The work then continues where it stopped.
-
-The output holds the weights, logs and resume states in `run/`, the test scores and probability maps in `eval/`, the
-figures of the README in `images/`, and the training logs."""
+At the end, the weights, logs and resume states are in `run/`, the test scores and probability maps in `eval/`, and the
+figures of the README in `images/`, next to the training logs."""
 
 TRAIN_RUN = """
 import numpy as np

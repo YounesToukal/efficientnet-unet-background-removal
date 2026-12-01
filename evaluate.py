@@ -1,6 +1,6 @@
-# evaluate.py - scores a trained model on the two P3M-10k test sets, P3M-500-P (faces blurred, like the training
-# images) and P3M-500-NP (faces not blurred), at the training resolution. Writes the metrics of every image, their
-# means, and the probability maps (uint8) used by the figures.
+# evaluate.py - scores a trained model at the training resolution on the two P3M-10k test sets, P3M-500-P (faces
+# blurred, like the training images) and P3M-500-NP (faces not blurred), and writes the metrics of every image, their
+# means, and the uint8 probability maps that the figures use.
 import os, json, argparse
 import numpy as np
 import torch
