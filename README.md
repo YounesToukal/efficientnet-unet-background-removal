@@ -1,12 +1,12 @@
 # Background Removal with an EfficientNet U-Net
 
-**A PyTorch reimplementation of my bachelor's thesis, trained on Kaggle's two GPUs and compared with U-Net and U²-Net**
+**A lightweight network that removes image backgrounds, from my bachelor's thesis, compared with U-Net and U²-Net**
 
 Online shops need photos of products and people on a clean background, and removing the background by hand does not scale. My bachelor's thesis (USTHB, 2024) [1] treats this as binary segmentation: a network decides, for every pixel, whether it belongs to the subject, and everything else is removed.
 
-The thesis proposed a U-Net whose encoder is EfficientNet-B0 pretrained on ImageNet, whose decoder is built from residual blocks, and which is trained with deep supervision. Its batch size and learning rate were chosen with a genetic algorithm. The original code was written in TensorFlow.
+The thesis proposed a U-Net whose encoder is EfficientNet-B0 pretrained on ImageNet, whose decoder is built from residual blocks, and which is trained with deep supervision. Its batch size and learning rate were chosen with a genetic algorithm.
 
-This repository reimplements the model in PyTorch and trains it on Kaggle's two T4 GPUs, with runs that continue across Kaggle sessions. It then compares the model with U-Net [2] and U²-Net [3] under one protocol on the P3M-10k portrait dataset [4]. On both test sets of P3M-10k, the thesis model scores higher than the two baselines with 4 to 5 times fewer parameters.
+This repository implements the model in PyTorch and trains it on Kaggle's two T4 GPUs, with runs that continue across Kaggle sessions. It then compares the model with U-Net [2] and U²-Net [3] under one protocol on the P3M-10k portrait dataset [4]. On both test sets of P3M-10k, the thesis model scores higher than the two baselines with 4 to 5 times fewer parameters.
 
 ## Quick Start
 
