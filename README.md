@@ -90,11 +90,11 @@ Figure 2 adds precision, recall and Dice, and shows the same order on every metr
 
 <p align="center"><em>Figure 2. The four overlap scores of each model on the two test sets. The axis starts at 0.92.</em></p>
 
-Figure 3 shows the cut-outs on two test images. The three models give similar results on these images and differ in small details, such as the earring in the first image.
+Figure 3 shows the cut-outs on three test images. On the first two, the three models give similar results and differ only in small details, such as the earring. On the third, a dark photo, U-Net keeps pieces of the background, while the thesis model and U²-Net do not.
 
-<p align="center"><img src="images/examples.png" width="100%" alt="Cut-outs of the three models on two test images"></p>
+<p align="center"><img src="images/examples.png" width="100%" alt="Cut-outs of the three models on three test images"></p>
 
-<p align="center"><em>Figure 3. Cut-outs on two P3M-500-P images, whose faces are blurred in the dataset. The removed background is shown as a checkerboard.</em></p>
+<p align="center"><em>Figure 3. Cut-outs on three P3M-500-P images, whose faces are blurred in the dataset. The removed background is shown as a checkerboard.</em></p>
 
 The results show three things:
 
