@@ -19,7 +19,6 @@ This repository reimplements the model in PyTorch and trains it on Kaggle's two 
 
 - [Method](#method)
 - [Results](#results)
-- [Differences from the Thesis](#differences-from-the-thesis)
 - [Limitations](#limitations)
 - [Getting Started](#getting-started)
 - [Repository Structure](#repository-structure)
@@ -101,16 +100,6 @@ The results show three things:
 1. **The thesis model is the most accurate and the smallest.** It scores best on every metric and on both test sets, with 8.2 M parameters against 31.0 M for U-Net and 44.0 M for U²-Net.
 2. **The pretrained encoder likely explains much of the gap.** The thesis model is the only one of the three that starts from ImageNet weights. After its first epoch, it already reaches a validation IoU of 0.960. U²-Net needs 19 epochs to pass that score, and U-Net never reaches it in 20 epochs.
 3. **Training on blurred faces does not hurt on normal faces here.** Each model scores about the same on P3M-500-NP, whose faces are not blurred, as on P3M-500-P.
-
-## Differences from the Thesis
-
-The thesis does not record every setting. Where a detail was missing, the choice made here is listed below:
-
-- **Framework:** PyTorch instead of TensorFlow and Keras.
-- **Unrecorded settings:** the image size (320 × 320), the EfficientNet variant (B0), and the decoder widths (256, 128, 64, 32 and 16 channels from level 5 to level 1).
-- **Data split:** the official P3M-10k split. The best epoch is chosen on 500 training images, and the two test sets are used only for the final scores.
-- **Augmentation:** all transforms are applied from the first epoch, with rotations limited to ±20°.
-- **Genetic algorithm:** not part of this version. The batch size and learning rate it found are used directly.
 
 ## Limitations
 
